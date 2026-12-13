@@ -1,0 +1,2 @@
+export function GET(){return new Response(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="#111410"/><circle cx="32" cy="32" r="27" fill="none" stroke="#c5d58b"/><text x="32" y="38" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="600" letter-spacing="-2" fill="#c5d58b">gg</text></svg>`,{headers:{"Content-Type":"image/svg+xml"}})}
+

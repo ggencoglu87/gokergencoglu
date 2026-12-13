@@ -1,2 +1,51 @@
-# gokergencoglu
-Modern full stack cybersecurity and infrastructure portfolio platform built with Next.js, PostgreSQL, Docker, and Nginx.
+# Goker Gencoglu — Engineering portfolio
+
+Next.js App Router portfolio and private inquiry dashboard, in English and Turkish. Public case studies and credentials are deliberately marked as being prepared until verified source material is added.
+
+## Stack
+
+- Next.js 16, React 19, TypeScript
+- PostgreSQL with Prisma migrations
+- Argon2id password verification and signed, HTTP-only admin sessions
+- Zod validation, database-backed rate limiting and Cloudflare Turnstile
+- Resend REST API for optional email notices
+- Docker Compose staging, Nginx reverse proxy template
+
+## Local development
+
+1. Copy `.env.example` to `.env` and set a PostgreSQL URL, `AUTH_SECRET`, `ADMIN_EMAIL`, and an Argon2id `ADMIN_PASSWORD_HASH`.
+2. Start PostgreSQL, then run `npm ci`, `npm run db:migrate`, `npm run dev`.
+3. Open `/en` or `/tr`. Admin access is at `/en/admin`; there is no public sign-up.
+
+Create a password hash with `node scripts/hash-password.mjs`. The script masks input on a terminal. Put only the resulting hash in the server environment. Do not commit `.env` files.
+
+## Staging
+
+Use a separate staging hostname, database, Turnstile widget, email sender and secrets. Do not point staging at the production database or site hostname.
+
+1. Copy `.env.staging.example` to `.env.staging`; use unique random database and auth secrets (for example, `openssl rand -hex 32`), set the staging Turnstile keys and the staging hostname.
+2. Prepare a Cloudflare Tunnel (or trusted TLS reverse proxy) for the staging hostname. Keep the app bound to `127.0.0.1:3201`; Nginx listens only on `127.0.0.1:8080` in `ops/nginx-staging.conf`.
+3. Configure Docker Compose interpolation from the staging env file and tag each build with its Git commit SHA: `IMAGE_TAG=<commit-sha> docker compose --env-file .env.staging -f compose.staging.yaml up -d --build`.
+4. Check `https://staging.example.net/api/health`, both locale home pages, form submission, Turnstile verification, notification delivery, admin sign-in and client/inquiry management. Replace the example hostname in the Nginx and environment files.
+
+The container applies forward Prisma migrations before starting. Back up staging before schema changes with `docker compose --env-file .env.staging -f compose.staging.yaml exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > staging-backup.sql`. Keep deployment images tagged by immutable Git commit SHA and retain the prior image.
+
+## Rollback
+
+1. Keep production deployment separate; this repository configuration is staging only.
+2. To roll back an application release, redeploy the previous immutable local image tag with `IMAGE_TAG=<previous-commit-sha> docker compose --env-file .env.staging -f compose.staging.yaml up -d --no-build app`. Keep that image until the new release has been accepted. Do not roll the database back automatically.
+3. Migrations are designed to be additive. For a schema rollback, restore a verified database backup to a separate database first, validate it, then switch the staging `DATABASE_URL` to that restored database and redeploy the matching image.
+4. Verify `/api/health`, inquiry writes and admin login before returning the staging hostname to reviewers.
+
+## Security and privacy
+
+- Public submissions are validated and stored server-side. Turnstile is optional in local development and required in production when configured; set both public and secret keys in production.
+- Admin access is disabled until server-only credentials are configured. Use a unique 16+ character password, Argon2id hash and random `AUTH_SECRET`; rotate both after any suspected exposure.
+- Inquiry and client records may contain personal information. Restrict database access and backups, establish a retention period, and configure mail delivery before accepting live submissions.
+- No private infrastructure addresses, credentials, salary expectations, client names, outcomes or testimonials are seeded into the public pages.
+- Set `NEXT_PUBLIC_SITE_URL` at build time to the environment hostname so canonical and social metadata resolve correctly. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` at build time too.
+
+## Checks
+
+`npm run test`, `npm run typecheck`, `npm run lint`, and `npm run build`.
+
