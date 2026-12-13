@@ -1,0 +1,4 @@
+import {NextResponse} from "next/server";
+import {db} from "@/lib/db";
+import {readMedia} from "@/lib/media";
+export async function GET(_req:Request,{params}:{params:Promise<{locale:string}>}){const {locale}=await params;if(locale!=="en"&&locale!=="tr")return new NextResponse("Not found",{status:404});const resume=await db.resume.findFirst({where:{locale,status:"published"},orderBy:{updatedAt:"desc"},include:{media:true}});if(!resume)return new NextResponse("Not found",{status:404});try{const bytes=await readMedia(resume.media.storageKey);return new NextResponse(new Uint8Array(bytes),{headers:{"Content-Type":"application/pdf","Content-Disposition":`attachment; filename="resume-${locale}.pdf"`,"Content-Length":String(bytes.length),"Cache-Control":"public, max-age=300","X-Content-Type-Options":"nosniff"}})}catch{return new NextResponse("Not found",{status:404})}}

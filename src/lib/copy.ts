@@ -1,6 +1,6 @@
 export const copy = {
   en: {
-    nav: ["About", "Work", "Infrastructure", "Security labs", "Credentials", "Skills", "Resume", "Services"],
+    nav: ["About", "Work", "Infrastructure", "Security labs", "Credentials", "Skills", "Resume", "Services", "Journal"],
     eyebrow: "ENGINEERING · INFRASTRUCTURE · SECURITY",
     headline: "Building systems that stand up to scrutiny.",
     intro: "I’m Goker Gencoglu. I work across software engineering, cloud infrastructure and cybersecurity, with a focus on thoughtful systems and clear operational foundations.",
@@ -21,7 +21,7 @@ export const copy = {
     contactPageTitle: "Let’s talk about the work.", contactPageText: "For hiring, project requests, partnerships, quotes or a simple introduction, send a note here.", admin: "Administration", adminLogin: "Private administration", email: "Email", password: "Password", signIn: "Sign in", inbox: "Inbox", content: "Site content", logout: "Sign out", markReviewed: "Mark reviewed", noMessages: "No inquiries yet.", save: "Save changes", saved: "Saved", forbidden: "You do not have access to this area.", review: "Review each incoming request here. Admin credentials are configured only through server environment variables."
   },
   tr: {
-    nav: ["Hakkımda", "Çalışmalar", "Altyapı", "Güvenlik laboratuvarı", "Sertifikalar", "Beceriler", "Özgeçmiş", "Hizmetler"],
+    nav: ["Hakkımda", "Çalışmalar", "Altyapı", "Güvenlik laboratuvarı", "Sertifikalar", "Beceriler", "Özgeçmiş", "Hizmetler", "Günlük"],
     eyebrow: "MÜHENDİSLİK · ALTYAPI · GÜVENLİK",
     headline: "Titizlikle incelenebilen sistemler kuruyorum.",
     intro: "Ben Goker Gencoglu. Yazılım mühendisliği, bulut altyapısı ve siber güvenlik alanlarında; düşünülmüş sistemlere ve sağlam operasyonel temellere odaklanıyorum.",
@@ -44,4 +44,3 @@ export const copy = {
 } as const;
 
 export type Locale = keyof typeof copy;
-

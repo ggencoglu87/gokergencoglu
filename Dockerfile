@@ -15,10 +15,9 @@ RUN npx prisma generate && npm run build
 
 FROM node:22-alpine AS runner
 WORKDIR /app
-ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
-RUN addgroup -S -g 1001 nodejs && adduser -S -u 1001 nextjs
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0 MEDIA_DIR=/app/media
+RUN addgroup -S -g 1001 nodejs && adduser -S -u 1001 nextjs && mkdir -p /app/media && chown nextjs:nodejs /app/media
 COPY --from=builder --chown=nextjs:nodejs /app ./
 USER nextjs
 EXPOSE 3000
 CMD ["sh", "-c", "npx prisma migrate deploy && npm start"]
-

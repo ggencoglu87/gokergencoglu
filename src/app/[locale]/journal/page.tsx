@@ -1,0 +1,7 @@
+import type {Metadata} from "next";
+import Link from "next/link";
+import {db} from "@/lib/db";
+import {type Locale} from "@/lib/copy";
+export const dynamic="force-dynamic";
+export async function generateMetadata({params}:{params:Promise<{locale:Locale}>}):Promise<Metadata>{const {locale}=await params;return{title:locale==="en"?"Engineering journal":"Mühendislik günlüğü",description:locale==="en"?"Technical articles and engineering notes.":"Teknik makaleler ve mühendislik notları."}}
+export default async function JournalPage({params}:{params:Promise<{locale:Locale}>}){const {locale}=await params;const articles=await db.article.findMany({where:{status:"published"},orderBy:{publishedAt:"desc"}});return <main id="main" className="subPage shell"><div className="pageHero"><p className="eyebrow">ENGINEERING NOTES</p><h1>{locale==="en"?"Journal":"Mühendislik günlüğü"}</h1><p>{locale==="en"?"Technical articles and field notes.":"Teknik makaleler ve saha notları."}</p></div><div className="publicCardGrid">{articles.map(article=><Link className="publicCard" key={article.id} href={`/${locale}/journal/${article.slug}`}><p className="eyebrow">{article.publishedAt?.toLocaleDateString(locale==="en"?"en-US":"tr-TR")}</p><h2>{locale==="en"?article.titleEn:article.titleTr}</h2><p>{locale==="en"?article.excerptEn:article.excerptTr}</p></Link>)}{articles.length===0&&<p className="adminEmpty">{locale==="en"?"Articles will appear here when published.":"Makaleler yayımlandığında burada görünecek."}</p>}</div></main>}

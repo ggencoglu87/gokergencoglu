@@ -1,6 +1,6 @@
 # Goker Gencoglu — Engineering portfolio
 
-Next.js App Router portfolio and private inquiry dashboard, in English and Turkish. Public case studies and credentials are deliberately marked as being prepared until verified source material is added.
+Next.js App Router portfolio and private bilingual content management system. The CMS starts empty; populate it only with verified professional information.
 
 ## Stack
 
@@ -10,6 +10,9 @@ Next.js App Router portfolio and private inquiry dashboard, in English and Turki
 - Zod validation, database-backed rate limiting and Cloudflare Turnstile
 - Resend REST API for optional email notices
 - Docker Compose staging, Nginx reverse proxy template
+- TipTap bilingual case study and article editing, sanitized on the server
+- Private media library with normalized image uploads and PDF résumé records
+- Optional TOTP multi-factor authentication and administrator audit history
 
 ## Local development
 
@@ -26,7 +29,9 @@ Use a separate staging hostname, database, Turnstile widget, email sender and se
 1. Copy `.env.staging.example` to `.env.staging`; use unique random database and auth secrets (for example, `openssl rand -hex 32`), set the staging Turnstile keys and the staging hostname.
 2. Prepare a Cloudflare Tunnel (or trusted TLS reverse proxy) for the staging hostname. Keep the app bound to `127.0.0.1:3201`; Nginx listens only on `127.0.0.1:8080` in `ops/nginx-staging.conf`.
 3. Configure Docker Compose interpolation from the staging env file and tag each build with its Git commit SHA: `IMAGE_TAG=<commit-sha> docker compose --env-file .env.staging -f compose.staging.yaml up -d --build`.
-4. Check `https://staging.example.net/api/health`, both locale home pages, form submission, Turnstile verification, notification delivery, admin sign-in and client/inquiry management. Replace the example hostname in the Nginx and environment files.
+4. Check `https://staging.example.net/api/health`, both locale home pages, form submission, Turnstile verification, notification delivery, admin sign-in, bilingual content publishing, media access and résumé downloads. Replace the example hostname in the Nginx and environment files.
+
+Staging media is stored in the `portfolio_media` Docker volume mounted at `/app/media`; it is separate from the PostgreSQL backup and must be backed up with the same care. Draft media is private. Public access is granted only when a published project, article, résumé or social metadata record references the file.
 
 The container applies forward Prisma migrations before starting. Back up staging before schema changes with `docker compose --env-file .env.staging -f compose.staging.yaml exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > staging-backup.sql`. Keep deployment images tagged by immutable Git commit SHA and retain the prior image.
 
@@ -47,5 +52,4 @@ The container applies forward Prisma migrations before starting. Back up staging
 
 ## Checks
 
-`npm run test`, `npm run typecheck`, `npm run lint`, and `npm run build`.
-
+`npm run test`, `npm run typecheck`, `npm run lint`, `npm run build`, and `npm run test:integration`. Integration tests require a migrated PostgreSQL database and run in CI against an isolated PostgreSQL service. Content updates are read from PostgreSQL at request time, so publishing does not require a new app build.

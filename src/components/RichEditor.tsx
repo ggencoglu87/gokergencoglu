@@ -1,0 +1,6 @@
+"use client";
+import {useEditor,EditorContent} from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import Link from "@tiptap/extension-link";
+import {useEffect} from "react";
+export function RichEditor({value,onChange,label}:{value:string;onChange:(html:string)=>void;label:string}){const editor=useEditor({immediatelyRender:false,extensions:[StarterKit,Link.configure({openOnClick:false,autolink:true,protocols:["https","mailto"]})],content:value,onUpdate:({editor})=>onChange(editor.getHTML()),editorProps:{attributes:{class:"richEditorSurface","aria-label":label}}});useEffect(()=>{if(editor&&editor.getHTML()!==value)editor.commands.setContent(value||"");},[editor,value]);return <div className="richEditor"><div className="richToolbar" aria-label={`${label} formatting`}><button type="button" onClick={()=>editor?.chain().focus().toggleBold().run()} aria-label="Bold"><b>B</b></button><button type="button" onClick={()=>editor?.chain().focus().toggleItalic().run()} aria-label="Italic"><i>I</i></button><button type="button" onClick={()=>editor?.chain().focus().toggleHeading({level:2}).run()}>H2</button><button type="button" onClick={()=>editor?.chain().focus().toggleBulletList().run()}>• List</button><button type="button" onClick={()=>editor?.chain().focus().toggleBlockquote().run()}>Quote</button></div><EditorContent editor={editor}/></div>}
