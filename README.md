@@ -1,6 +1,6 @@
-# Goker Gencoglu — Engineering portfolio
+# Goker Gencoglu — Information Technology portfolio
 
-Next.js App Router portfolio and private bilingual content management system. The CMS starts empty; populate it only with verified professional information.
+Next.js App Router portfolio and private bilingual content management system. Public pages display only content reviewed and published through the CMS.
 
 ## Stack
 
@@ -21,6 +21,10 @@ Next.js App Router portfolio and private bilingual content management system. Th
 3. Open `/en` or `/tr`. Admin access is at `/en/admin`; there is no public sign-up.
 
 Create a password hash with `node scripts/hash-password.mjs`. The script masks input on a terminal. Put only the resulting hash in the server environment. Do not commit `.env` files.
+
+## Verified portfolio content
+
+Apply the additive content architecture migration with `npm run db:migrate`. To review the prepared bilingual project, education and skills records without writing them, run `npm run content:import -- --dry-run`. Run `npm run content:import` to insert missing records as drafts. The importer uses exact stable keys, takes a PostgreSQL advisory lock, skips existing records and never updates or publishes existing content. Review the drafts in the CMS before publishing; missing project details are explicitly left unverified.
 
 ## Staging
 

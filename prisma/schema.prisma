@@ -44,7 +44,8 @@ model Project {
   summaryTr        String   @db.VarChar(320)
   bodyEn           String   @default("") @db.Text
   bodyTr           String   @default("") @db.Text
-  category         String   @default("engineering")
+  category         String   @default("it")
+  workType         String   @default("unclassified")
   technologies     Json
   coverMediaId     String?
   galleryMediaIds  Json

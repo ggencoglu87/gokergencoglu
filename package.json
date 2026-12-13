@@ -17,7 +17,8 @@
     "db:push": "prisma db push",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "content:import": "node scripts/import-portfolio-content.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
